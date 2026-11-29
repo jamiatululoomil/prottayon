@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>প্রত্যয়ন পত্র মেকার</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&family=Noto+Serif+Bengali:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#eef2ef;--card:#fff;--ink:#17251f;--mute:#5b6b63;--line:#d3ddd7;--main:#0d6b4b;--soft:#e3f1ea}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hind Siliguri",sans-serif}
+header{background:var(--main);color:#fff;padding:14px 16px}
+header h1{margin:0;font-size:22px}
+header p{margin:2px 0 0;opacity:.85;font-size:14px}
+main{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:16px;padding:16px;max-width:1360px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 10px;color:var(--main)}
+.drop{display:block;border:2px dashed var(--main);background:var(--soft);border-radius:8px;padding:18px;text-align:center;cursor:pointer}
+.drop.over{background:#cfe8dc}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop:focus-within{outline:3px solid var(--main)}
+#status{font-size:14px;color:var(--mute);margin:8px 0 0}
+progress{width:100%;accent-color:var(--main)}
+#thumb{max-width:100%;max-height:280px;display:block;margin:10px auto 0;border:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label.f{display:block;font-size:13px;color:var(--mute)}
+label.f.wide{grid-column:1/-1}
+input[type=text],select,textarea{width:100%;font:inherit;font-size:15px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+textarea{min-height:130px;resize:vertical}
+button{font:inherit;font-weight:500;border:1px solid var(--main);background:var(--main);color:#fff;border-radius:6px;padding:8px 14px;cursor:pointer}
+button.alt{background:#fff;color:var(--main)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+details summary{cursor:pointer;font-weight:500;margin-top:8px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+#stage{overflow:hidden}
+#paper{width:794px;height:1122px;background:#fff;color:#111;padding:48px;transform-origin:top left;box-shadow:0 2px 14px #0002;font-family:"Noto Serif Bengali",serif}
+#frame{height:100%;border:3px double #0d6b4b;padding:34px 44px;display:flex;flex-direction:column}
+.head{text-align:center;border-bottom:2px solid #0d6b4b;padding-bottom:12px;min-height:100px}
+.head h3{margin:0;font-size:28px;line-height:1.4}
+.head div{font-size:15px}
+.meta{display:flex;justify-content:space-between;gap:20px;margin-top:16px;font-size:15px}
+.title{align-self:center;margin:36px 0 28px;font-size:23px;font-weight:700;border-bottom:2px solid #111;padding:0 14px 2px}
+.body p{margin:0 0 16px;text-align:justify;font-size:17px;line-height:2;overflow-wrap:anywhere}
+.sign{margin-top:auto;align-self:flex-end;text-align:center;min-width:230px;padding-top:60px}
+.sign div:first-child{border-top:1px solid #111;padding-top:6px}
+#paper.pad #frame{border-color:transparent}
+#paper.pad .head{visibility:hidden;height:150px}
+#warn{color:#9a3412;font-size:14px;margin:8px 0 0}
+@page{size:A4;margin:0}
+@media print{
+ body{background:#fff}
+ header,.controls,.bar,#warn{display:none!important}
+ main{display:block;padding:0;max-width:none}
+ #stage{height:auto!important;overflow:visible}
+ #paper{transform:none!important;box-shadow:none;width:210mm;height:296mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header><h1>প্রত্যয়ন পত্র মেকার</h1><p>ছবি বা PDF দিন → তথ্য মিলিয়ে নিন → প্রিন্ট করুন</p></header>
+<main>
+<div class="controls">
+<section>
+<h2>১. ছবি বা PDF দিন</h2>
+<label class="drop" id="drop">এখানে চাপুন অথবা ফাইল টেনে আনুন<br><small>কম্পিউটারে টাইপ করা লেখার JPG, PNG বা PDF</small>
+<input type="file" id="file" accept="image/*,application/pdf"></label>
+<progress id="prog" max="1" value="0" hidden></progress>
+<p id="status" role="status">ফাইল আপনার ডিভাইসেই পড়া হয়, কোথাও আপলোড হয় না। প্রথমবার ইন্টারনেট লাগবে।</p>
+<img id="thumb" alt="দেওয়া ফাইলের প্রথম পাতা" hidden>
+<details id="rawbox"><summary>পড়া লেখা দেখুন বা নিজে পেস্ট করুন</summary>
+<textarea id="raw" placeholder="নাম: ...&#10;পিতার নাম: ...&#10;শ্রেণি: ..."></textarea>
+<div class="row"><button type="button" class="alt" id="parse">এই লেখা থেকে তথ্য নিন</button></div></details>
+</section>
+<section>
+<h2>২. তথ্য মিলিয়ে নিন</h2>
+<div class="grid">
+<label class="f">কার প্রত্যয়ন<select id="kind"><option value="student">ছাত্র / ছাত্রী</option><option value="staff">শিক্ষক / কর্মচারী</option></select></label>
+<label class="f">লিঙ্গ<select id="gender"><option value="m">পুরুষ</option><option value="f">মহিলা</option></select></label>
+</div>
+<div class="grid" id="person" style="margin-top:8px"></div>
+<details open><summary>প্রতিষ্ঠানের তথ্য (এই ব্রাউজারে মনে থাকবে)</summary><div class="grid" id="inst"></div></details>
+<div class="row"><button type="button" class="alt" id="clear">নতুন ব্যক্তি (তথ্য মুছুন)</button></div>
+</section>
+</div>
+<div>
+<div class="bar">
+<label>পত্রের ভাষা <select id="lang" style="width:auto"><option value="bn">বাংলা</option><option value="en">English</option></select></label>
+<label><input type="checkbox" id="pad"> ছাপানো প্যাডে প্রিন্ট</label>
+<button type="button" id="print">প্রিন্ট / PDF সেভ</button>
+</div>
+<div id="stage"><div id="paper"><div id="frame"></div></div></div>
+<p id="warn"></p>
+</div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const N=s=>s.normalize('NFC');
+// key, form label, labels to look for in the document
+const PERSON=[
+ ['name','নাম',['শিক্ষার্থীর নাম','ছাত্রের নাম','ছাত্রীর নাম','আবেদনকারীর নাম','নাম',"Student's Name",'Student Name','Name of Student',"Applicant's Name",'Full Name','Name']],
+ ['father','পিতার নাম',['পিতার নাম','পিতা',"Father's Name",'Fathers Name','Father Name','Father']],
+ ['mother','মাতার নাম',['মাতার নাম','মাতা',"Mother's Name",'Mothers Name','Mother Name','Mother']],
+ ['village','গ্রাম',['গ্রাম','Village','Vill']],
+ ['post','ডাকঘর',['ডাকঘর','পোস্ট অফিস','পোস্ট','Post Office','P.O','Post']],
+ ['upazila','উপজেলা / থানা',['উপজেলা','থানা','Upazila','Upazilla','Thana','P.S']],
+ ['district','জেলা',['জেলা','District','Dist']],
+ ['dob','জন্ম তারিখ',['জন্ম তারিখ','জন্মতারিখ','Date of Birth','Birth Date','DOB']],
+ ['cls','শ্রেণি / জামাত',['শ্রেণি','শ্রেণী','জামাত','জামাআত','বিভাগ','Class','Department'],'student'],
+ ['roll','রোল নং',['রোল নম্বর','রোল নং','রোল','Roll Number','Roll No','Roll'],'student'],
+ ['reg','রেজি. / আইডি নং',['রেজিস্ট্রেশন নম্বর','রেজিস্ট্রেশন নং','রেজি নং','আইডি নং','Registration No','Reg. No','Reg No','ID No']],
+ ['session','শিক্ষাবর্ষ',['শিক্ষাবর্ষ','সেশন','Academic Year','Session'],'student'],
+ ['post_title','পদবি',['পদবি','পদবী','Designation'],'staff'],
+ ['join','যোগদানের তারিখ',['যোগদানের তারিখ','Date of Joining','Joining Date'],'staff'],
+ ['purpose','কী কাজে লাগবে (ঐচ্ছিক)',[]]
+];
+const INST=[
+ ['iname','প্রতিষ্ঠানের নাম'],['iaddr','প্রতিষ্ঠানের ঠিকানা'],['iphone','মোবাইল / ইমেইল'],
+ ['signer','স্বাক্ষরকারীর নাম'],['signtitle','স্বাক্ষরকারীর পদবি'],['memo','স্মারক নং'],['date','পত্রের তারিখ']
+];
+const blank=()=>({bn:{},en:{}});
+let data=blank();
+try{const s=JSON.parse(localStorage.getItem('prottoyon-inst'));if(s)for(const l of['bn','en'])Object.assign(data[l],s[l])}catch(e){}
+const today=l=>new Intl.DateTimeFormat(l==='bn'?'bn-BD':'en-GB',{day:'numeric',month:'long',year:'numeric'}).format(new Date());
+const bnDigits=s=>s.replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const enDigits=s=>s.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
+const lang=()=>$('lang').value;
+function saveInst(){
+ const out=blank();
+ for(const l of['bn','en'])for(const[k]of INST)if(k!=='date'&&k!=='memo'&&data[l][k])out[l][k]=data[l][k];
+ try{localStorage.setItem('prottoyon-inst',JSON.stringify(out))}catch(e){}
+}
+function buildForm(){
+ const l=lang(),kind=$('kind').value;
+ for(const[box,list]of[['person',PERSON],['inst',INST]]){
+  $(box).textContent='';
+  for(const[k,title,,only]of list){
+   if(only&&only!==kind)continue;
+   const lab=document.createElement('label');lab.className='f'+(['name','purpose','iname','iaddr'].includes(k)?' wide':'');
+   lab.textContent=title+(l==='en'?' (ইংরেজিতে)':'');
+   const i=document.createElement('input');i.type='text';i.id='in-'+k;i.value=data[l][k]||'';
+   if(k==='date')i.placeholder=today(l);
+   i.oninput=()=>{data[l][k]=i.value;if(box==='inst')saveInst();render()};
+   lab.append(i);$(box).append(lab);
+  }
+ }
+}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function paragraphs(l,v,kind,f){
+ const g=k=>(v[k]||'').trim(), need=k=>g(k)||'....................';
+ const addr=(pairs)=>pairs.filter(([k])=>g(k)).map(([k,w])=>w+g(k));
+ if(l==='bn'){
+  const parts=[need('name'),'পিতা: '+need('father'),...addr([['mother','মাতা: '],['village','গ্রাম: '],['post','ডাকঘর: '],['upazila','উপজেলা/থানা: '],['district','জেলা: ']])];
+  let a='এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, '+parts.join(', ')+', ';
+  if(kind==='student'){
+   const c=g('cls');
+   a+='অত্র প্রতিষ্ঠানের '+(c?(/(শ্রেণি|শ্রেণী|জামাত|জামাআত|বিভাগ)/.test(c)?c+'ের':c+' শ্রেণি/জামাতের'):'.................... শ্রেণি/জামাতের').replace(/(ণি|ণী)ের/,'$1র')+' একজন নিয়মিত '+(f?'ছাত্রী':'ছাত্র')+'।';
+   const x=addr([['roll','রোল নং '],['reg','রেজিস্ট্রেশন/আইডি নং '],['session','শিক্ষাবর্ষ ']]);
+   if(x.length)a+=' তার '+x.join(', ')+'।';
+  }else{
+   a+='অত্র প্রতিষ্ঠানে '+need('post_title')+' পদে '+(g('join')?g('join')+' তারিখ থেকে ':'')+'কর্মরত আছেন।';
+   if(g('reg'))a+=' তার আইডি নং '+g('reg')+'।';
+  }
+  if(g('dob'))a+=' প্রতিষ্ঠানের নথি অনুযায়ী তার জন্ম তারিখ '+g('dob')+'।';
+  const b=kind==='student'
+   ?'আমার জানামতে সে ভদ্র ও উত্তম চরিত্রের অধিকারী। সে প্রতিষ্ঠানের শৃঙ্খলা বা রাষ্ট্রবিরোধী কোনো কাজে জড়িত নয়।'
+   :'আমার জানামতে তিনি উত্তম চরিত্রের অধিকারী এবং দায়িত্ব পালনে আন্তরিক। তিনি প্রতিষ্ঠানের শৃঙ্খলা বা রাষ্ট্রবিরোধী কোনো কাজে জড়িত নন।';
+  const c=(g('purpose')?g('purpose')+'-এর প্রয়োজনে এই প্রত্যয়ন পত্র প্রদান করা হলো। ':'')+(kind==='student'?'আমি তার':'আমি তাঁর')+' সার্বিক কল্যাণ ও উজ্জ্বল ভবিষ্যৎ কামনা করি।';
+  return[a,b,c];
+ }
+ const He=f?'She':'He',his=f?'her':'his',His=f?'Her':'His';
+ const parts=[need('name'),(f?'daughter':'son')+' of '+need('father')+(g('mother')?' and '+g('mother'):''),...addr([['village','Village: '],['post','Post Office: '],['upazila','Upazila/Thana: '],['district','District: ']])];
+ let a='This is to certify that '+parts.join(', ')+', ';
+ if(kind==='student'){
+  a+='is a regular student of this institution in '+(g('cls')?(/class|jamat|department/i.test(g('cls'))?g('cls'):'Class '+g('cls')):'Class ....................')+'.';
+  const x=addr([['roll','Roll No. '],['reg','Registration/ID No. '],['session','Session ']]);
+  if(x.length)a+=' '+His+' details are: '+x.join(', ')+'.';
+ }else{
+  a+='has been working at this institution as '+need('post_title')+(g('join')?' since '+g('join'):'')+'.';
+  if(g('reg'))a+=' '+His+' ID No. is '+g('reg')+'.';
+ }
+ if(g('dob'))a+=' According to our records, '+his+' date of birth is '+g('dob')+'.';
+ const b='To the best of my knowledge, '+He.toLowerCase()+' bears a good moral character and has not been involved in any activity against the discipline of the institution or the state.';
+ const c=(g('purpose')?'This certificate is issued for the purpose of '+g('purpose')+'. ':'')+'I wish '+(f?'her':'him')+' every success in life.';
+ return[a,b,c];
+}
+function render(){
+ const l=lang(),v=data[l],bn=l==='bn',F=$('frame');F.textContent='';F.lang=l;
+ const head=el('div','head');
+ head.append(el('h3','',v.iname||(bn?'প্রতিষ্ঠানের নাম':'Name of Institution')),el('div','',v.iaddr||''),el('div','',v.iphone||''));
+ const meta=el('div','meta');
+ meta.append(el('span','',(bn?'স্মারক নং: ':'Ref. No: ')+(v.memo||'............')),el('span','',(bn?'তারিখ: ':'Date: ')+(v.date||today(l))));
+ const body=el('div','body');
+ for(const p of paragraphs(l,v,$('kind').value,$('gender').value==='f'))body.append(el('p','',p));
+ const sign=el('div','sign');
+ sign.append(el('div','',v.signer||(bn?'স্বাক্ষর ও সিল':'Signature and Seal')),el('div','',v.signtitle||(bn?'মুহতামিম / অধ্যক্ষ / প্রধান শিক্ষক':'Principal / Head Teacher')),el('div','',v.iname||''));
+ F.append(head,meta,el('div','title',bn?'প্রত্যয়ন পত্র':'TO WHOM IT MAY CONCERN'),body,sign);
+ const wrong=Object.values(v).some(x=>bn?false:/[\u0980-\u09FF]/.test(x));
+ $('warn').textContent=wrong?'ইংরেজি পত্রে কিছু বাংলা লেখা আছে। ঘরগুলো ইংরেজিতে লিখুন।':'';
+ if(F.scrollHeight>F.clientHeight+2)$('warn').textContent='লেখা এক পাতার চেয়ে বড় হয়ে গেছে। কিছু তথ্য ছোট করুন।';
+ fit();
+}
+function fit(){
+ const s=Math.min(1,$('stage').clientWidth/794);
+ $('paper').style.transform='scale('+s+')';$('stage').style.height=(1122*s+16)+'px';
+}
+// ---------- find fields in the text ----------
+function extract(text){
+ const clean=N(text).replace(/[’‘`´]/g,"'");
+ const labels=PERSON.flatMap(([k,,ls])=>ls.map(s=>[k,N(s)])).sort((a,b)=>b[1].length-a[1].length);
+ const found={};
+ for(const line of clean.split(/\r?\n/)){
+  const hits=[];
+  for(const[k,s]of labels){
+   const esc=s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/ /g,'\\s*');
+   // label, then a separator
+   const re=new RegExp('(?<![A-Za-z\\u0980-\\u09FF])'+esc+'\\.?\\s*(?:\\((?:বাংলায়|ইংরেজিতে|in English|in Bangla)\\)\\s*)?(?:[:ঃ=|]|[-–—](?!\\d)|\\t|\\s{2,})','giu');
+   let m;
+   while((m=re.exec(line))){
+    const a=m.index,b=a+m[0].length;
+    if(!hits.some(h=>a<h.b&&b>h.a))hits.push({k,a,b});
+   }
+  }
+  hits.sort((x,y)=>x.a-y.a);
+  hits.forEach((h,i)=>{
+   const val=line.slice(h.b,i+1<hits.length?hits[i+1].a:line.length).replace(/^[\s:ঃ=|\-–—.]+|[\s,;|।\-–—]+$/g,'');
+   if(!val)return;
+   const l=/[\u0980-\u09E5\u09F0-\u09FF]/.test(val)?'bn':/[A-Za-z]/.test(val)?'en':'num';
+   for(const t of l==='num'?['bn','en']:[l]){
+    const key=t+'.'+h.k;
+    if(!found[key])found[key]=l==='num'?(t==='bn'?bnDigits(val):enDigits(val)):val;
+   }
+  });
+ }
+ return found;
+}
+function apply(text){
+ const found=extract(text),keys=new Set();
+ // a new document means a new person: drop the old person's details
+ for(const l of['bn','en'])for(const[k]of PERSON)delete data[l][k];
+ for(const key in found){const[l,k]=key.split('.');data[l][k]=found[key];keys.add(k)}
+ if(keys.has('post_title')&&!keys.has('cls'))$('kind').value='staff';
+ else if(keys.has('cls'))$('kind').value='student';
+ const count=l=>Object.keys(found).filter(k=>k.startsWith(l)).length;
+ if(count('en')>count('bn'))$('lang').value='en';else if(count('bn')>count('en'))$('lang').value='bn';
+ buildForm();render();
+ $('status').textContent=keys.size?keys.size+'টি তথ্য পাওয়া গেছে। মূল কাগজের সাথে মিলিয়ে দেখুন।':'কোনো তথ্য আলাদা করা যায়নি। "পড়া লেখা" দেখে ঘরগুলো পূরণ করুন (লেখার ধরন: "নাম: ...")।';
+ if(!keys.size)$('rawbox').open=true;
+}
+// ---------- read image / PDF ----------
+let busy=false;
+function toCanvas(img){
+ const w=img.naturalWidth,h=img.naturalHeight;
+ const s=Math.min(Math.max(1,1800/w),3500/Math.max(w,h));
+ const c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);
+ const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);return c;
+}
+async function ocr(canvases){
+ if(!window.Tesseract)throw new Error('OCR লোড হয়নি। ইন্টারনেট সংযোগ দেখে পেজটি আবার খুলুন।');
+ let page=0;
+ const worker=await Tesseract.createWorker(['ben','eng'],1,{logger:m=>{
+  if(m.status==='recognizing text'){$('prog').value=(page+m.progress)/canvases.length;$('status').textContent='লেখা পড়া হচ্ছে…'}
+  else $('status').textContent='OCR প্রস্তুত হচ্ছে (প্রথমবার একটু সময় লাগে)…';
+ }});
+ let out='';
+ try{for(;page<canvases.length;page++)out+=(await worker.recognize(canvases[page])).data.text+'\n'}
+ finally{await worker.terminate()}
+ return out;
+}
+async function readPdf(file){
+ if(!window.pdfjsLib)throw new Error('PDF পড়ার অংশ লোড হয়নি। ইন্টারনেট সংযোগ দেখুন।');
+ pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+ const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+ const pages=Math.min(pdf.numPages,3),canvases=[];let layer='';
+ for(let n=1;n<=pages;n++){
+  const p=await pdf.getPage(n);
+  for(const it of(await p.getTextContent()).items)layer+=it.str+(it.hasEOL?'\n':'');
+  layer+='\n';
+  const base=p.getViewport({scale:1}),vp=p.getViewport({scale:Math.min(2.5,3500/Math.max(base.width,base.height))});
+  const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
+  await p.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;canvases.push(c);
+ }
+ $('thumb').src=canvases[0].toDataURL('image/jpeg',.8);$('thumb').hidden=false;
+ // Bangla text layers in PDFs are often garbled, so only trust a clean English one
+ const english=!/[^\x00-\x7F’‘“”–—•]/.test(layer)&&Object.keys(extract(layer)).filter(k=>k.startsWith('en.')).length>=2;
+ const text=english?layer:await ocr(canvases);
+ return{text,more:pdf.numPages>pages};
+}
+async function handle(file){
+ if(!file||busy)return;
+ busy=true;$('file').disabled=true;$('prog').hidden=false;$('prog').removeAttribute('value');$('thumb').hidden=true;
+ $('status').textContent='ফাইল খোলা হচ্ছে…';
+ try{
+  let res;
+  if(file.type==='application/pdf'||/\.pdf$/i.test(file.name))res=await readPdf(file);
+  else{
+   const img=new Image();img.src=URL.createObjectURL(file);
+   try{await img.decode()}catch(e){throw new Error('ছবিটি খোলা যায়নি। JPG বা PNG দিন।')}
+   $('thumb').src=img.src;$('thumb').hidden=false;
+   res={text:await ocr([toCanvas(img)])};
+  }
+  $('raw').value=res.text.trim();apply(res.text);
+  if(res.more)$('status').textContent+=' (শুধু প্রথম ৩ পাতা পড়া হয়েছে।)';
+ }catch(e){$('status').textContent='সমস্যা হয়েছে: '+(e&&e.message||e)}
+ busy=false;$('file').disabled=false;$('file').value='';$('prog').hidden=true;
+}
+$('file').onchange=e=>handle(e.target.files[0]);
+const d=$('drop');
+d.ondragover=e=>{e.preventDefault();d.classList.add('over')};
+d.ondragleave=()=>d.classList.remove('over');
+d.ondrop=e=>{e.preventDefault();d.classList.remove('over');handle(e.dataTransfer.files[0])};
+$('parse').onclick=()=>apply($('raw').value);
+$('lang').onchange=$('kind').onchange=()=>{buildForm();render()};
+$('gender').onchange=render;
+$('pad').onchange=e=>{$('paper').classList.toggle('pad',e.target.checked);render()};
+$('print').onclick=()=>window.print();
+$('clear').onclick=()=>{for(const l of['bn','en'])for(const[k]of[...PERSON,['memo'],['date']])delete data[l][k];$('raw').value='';$('thumb').hidden=true;buildForm();render()};
+addEventListener('resize',fit);
+buildForm();render();
+if(document.fonts)document.fonts.ready.then(render);
+</script>
+</body>
+</html>
