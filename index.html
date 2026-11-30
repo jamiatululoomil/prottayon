@@ -46,13 +46,23 @@ details summary{cursor:pointer;font-weight:500;margin-top:8px}
 #frame[lang=en] .wish{text-align:center;font-weight:700}
 .sup{font-size:.65em;vertical-align:super;line-height:0}
 .sign{align-self:flex-end;margin-top:110px;font-weight:700;text-decoration:underline}
-.list{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:6px}
-.list+.row{margin-top:6px}
+.list{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.items{list-style:none;margin:8px 0 0;padding:0}
+.items li{display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);padding:6px 0;font-size:14px}
+.items li span{flex:1;min-width:0;overflow-wrap:anywhere}
+button.small{font-size:13px;padding:3px 9px}
+button:disabled{opacity:.45;cursor:default}
+#fbody{min-height:220px}
+.hint{font-size:13px;color:var(--mute);margin:6px 0}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.note{background:#fff7e6;border:1px solid #f0c36d;border-radius:6px;padding:8px 10px;font-size:14px;margin:0 0 10px}
+#frame[contenteditable=true]{outline:3px dashed #d97706;outline-offset:-8px;cursor:text}
 #warn{color:#9a3412;font-size:14px;margin:8px 0 0}
 @page{size:A4;margin:0}
 @media print{
  body{background:#fff}
- header,.controls,.bar,#warn{display:none!important}
+ header,.controls,.bar,.note,#warn,#msg{display:none!important}
+ #frame{outline:none!important}
  main{display:block;padding:0;max-width:none}
  #stage{height:auto!important;overflow:visible}
  #paper{transform:none!important;box-shadow:none;width:210mm;height:296mm}
@@ -77,28 +87,56 @@ details summary{cursor:pointer;font-weight:500;margin-top:8px}
 <section>
 <h2>২. তথ্য মিলিয়ে নিন</h2>
 <div class="grid">
-<label class="f">ছাত্রের অবস্থা<select id="status2"><option value="now">বর্তমান (অধ্যয়নরত)</option><option value="past">সাবেক (অধ্যয়ন করেছে)</option></select></label>
+<label class="f wide">ফরমেট<select id="selformat"></select></label>
 <label class="f">লিঙ্গ<select id="gender"><option value="m">পুরুষ</option><option value="f">মহিলা</option></select></label>
 <label class="f">ক্লাস / জামাত<select id="selclass"></select></label>
 <label class="f">শিক্ষাবর্ষ<select id="selyear"></select></label>
 </div>
-<details id="lists"><summary>ক্লাস ও সাল যোগ করুন বা মুছুন</summary>
-<div class="list"><input type="text" id="cbn" placeholder="ক্লাস (বাংলা)" aria-label="ক্লাস বাংলায়"><input type="text" id="cen" placeholder="Class (English)" aria-label="ক্লাস ইংরেজিতে"><button type="button" id="addclass">যোগ</button></div>
-<div class="row"><button type="button" class="alt" id="delclass">বাছাই করা ক্লাস মুছুন</button></div>
-<div class="list"><input type="text" id="yh" placeholder="হিজরি: 1445-46" aria-label="হিজরি সাল"><input type="text" id="ya" placeholder="ঈসাব্দ: 2024-25" aria-label="ঈসাব্দ সাল"><button type="button" id="addyear">যোগ</button></div>
-<div class="row"><button type="button" class="alt" id="delyear">বাছাই করা সাল মুছুন</button></div>
+<details id="lists"><summary>ক্লাস যোগ / এডিট / ডিলিট</summary>
+<div class="list"><input type="text" id="cbn" placeholder="ক্লাস (বাংলা)" aria-label="ক্লাস বাংলায়"><input type="text" id="cen" placeholder="Class (English)" aria-label="ক্লাস ইংরেজিতে"></div>
+<div class="row"><button type="button" id="addclass">যোগ করুন</button><button type="button" class="alt" id="cancelclass" hidden>বাতিল</button></div>
+<ul class="items" id="classlist"></ul>
+</details>
+<details id="yearbox"><summary>সাল যোগ / এডিট / ডিলিট</summary>
+<div class="list"><input type="text" id="yh" placeholder="হিজরি: 1445-46" aria-label="হিজরি সাল"><input type="text" id="ya" placeholder="ঈসাব্দ: 2024-25" aria-label="ঈসাব্দ সাল"></div>
+<div class="row"><button type="button" id="addyear">যোগ করুন</button><button type="button" class="alt" id="cancelyear" hidden>বাতিল</button></div>
+<ul class="items" id="yearlist"></ul>
 </details>
 <div class="grid" id="person" style="margin-top:8px"></div>
 <details><summary>প্রতিষ্ঠান ও অন্যান্য (এই ব্রাউজারে মনে থাকবে)</summary><div class="grid" id="inst"></div></details>
 <div class="row"><button type="button" class="alt" id="clear">নতুন ব্যক্তি (তথ্য মুছুন)</button></div>
+</section>
+<section>
+<h2>৩. ফরমেটের লেখা</h2>
+<div class="row" style="margin-top:0"><button type="button" class="alt" id="fedit">বাছাই করা ফরমেট এডিট</button><button type="button" class="alt" id="fnew">নতুন ফরমেট</button><button type="button" class="alt" id="fdel">ডিলিট</button><button type="button" class="alt" id="freset">মূল ফরমেট ফিরিয়ে আনুন</button></div>
+<div id="feditor" hidden>
+<label class="f">ফরমেটের নাম<input type="text" id="fname"></label>
+<label class="f">শিরোনাম<input type="text" id="ftitle"></label>
+<label class="f">পত্রের লেখা<textarea id="fbody"></textarea></label>
+<p class="hint">ফাঁকা লাইন দিলে নতুন অনুচ্ছেদ হবে। অনুচ্ছেদের শুরুতে * দিলে মাঝখানে মোটা হরফে হবে। নিচের বোতাম চাপলে ওই তথ্যের জায়গা বসবে:</p>
+<div class="chips" id="chips"></div>
+<label class="f" style="margin-top:8px">স্বাক্ষরের লেখা<input type="text" id="fsign"></label>
+<div class="row"><button type="button" id="fsave">ফরমেট সংরক্ষণ</button><button type="button" class="alt" id="fcancel">বাতিল</button></div>
+</div>
+</section>
+<section>
+<h2>৪. সেভ করা পত্র</h2>
+<input type="text" id="search" placeholder="নাম দিয়ে খুঁজুন" aria-label="সেভ করা পত্র খুঁজুন">
+<ul class="items" id="saved"></ul>
+<p class="hint">পত্রগুলো শুধু এই ডিভাইসের এই ব্রাউজারে থাকে। ব্রাউজারের ডেটা মুছলে এগুলোও মুছে যাবে, তাই দরকারি পত্র PDF করে রাখুন।</p>
 </section>
 </div>
 <div>
 <div class="bar">
 <label>পত্রের ভাষা <select id="lang" style="width:auto"><option value="bn">বাংলা</option><option value="en">English</option></select></label>
 <label>প্যাডের জন্য উপরে ফাঁকা (মিমি) <input type="number" id="top" min="10" max="120" value="50" style="width:70px;font:inherit"></label>
+<button type="button" class="alt" id="direct" aria-pressed="false">পত্রে সরাসরি লিখুন</button>
+<button type="button" class="alt" id="savenew">নতুন করে সেভ</button>
+<button type="button" class="alt" id="saveover" hidden>খোলা পত্র আপডেট</button>
 <button type="button" id="print">প্রিন্ট / PDF সেভ</button>
 </div>
+<div class="note" id="manualnote" hidden>এই পত্রে হাতে পরিবর্তন করা হয়েছে, তাই বাম পাশের তথ্য বদলালে পত্রে আসবে না। <button type="button" class="alt small" id="undo">হাতের পরিবর্তন বাতিল</button></div>
+<p class="hint" id="msg" role="status"></p>
 <div id="stage"><div id="paper"><div id="frame"></div></div></div>
 <p id="warn"></p>
 </div>
@@ -120,7 +158,7 @@ const PERSON=[
  ['upazila','থানা / উপজেলা',['উপজেলা','থানা','Upazila','Upazilla','Thana','P.S'],'bn'],
  ['district','জেলা',['জেলা','District','Dist'],'bn'],
  // not taken from the document, listed only so they end the value before them
- ['_','',['শ্রেণি','শ্রেণী','জামাত','জামাআত','বিভাগ','রোল নং','রোল','রেজিস্ট্রেশন নং','শিক্ষাবর্ষ','সেশন','মোবাইল','Class','Department','Roll No','Roll','Registration No','Academic Year','Session','Mobile']]
+ ['_','',['শ্রেণি','শ্রেণী','জামাত','জামাআত','বিভাগ','রোল নং','রোল','রেজিস্ট্রেশন নং','শিক্ষাবর্ষ','সেশন','মোবাইল','ID NO','NID No','Class','Department','Roll No','Roll','Registration No','Academic Year','Session','Mobile']]
 ];
 const INST=[
  ['iname','প্রতিষ্ঠানের নাম','bn'],['iaddr','প্রতিষ্ঠানের ঠিকানা','bn'],
@@ -130,7 +168,23 @@ const blank=()=>({bn:{},en:{}});
 let data=blank();
 Object.assign(data.bn,{iname:'জামিয়াতুল উলুমিল ইসলামিয়া ঢাকা',iaddr:'মোহাম্মদী হাউজিং লিমিটেড, বাড়ি 202, জি/11, রোড 6'});
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
-const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const BASE=[
+ {id:'bn-now',lang:'bn',name:'বাংলা: বর্তমান ছাত্র',title:'প্রত্যয়নপত্র',sign:'প্রত্যয়নকারী',
+  body:'এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, {নাম}, জন্ম তারিখ: {জন্ম}, পিতাঃ {পিতা}, মাতা: {মাতা}, {গ্রামের-ঠিকানা}। {সে} বর্তমানে {সাল} শিক্ষাবর্ষে {প্রতিষ্ঠান}-এ {ক্লাসে} অধ্যয়নরত আছে।\n\nআমরা {তার} উজ্জ্বল ভবিষ্যৎ ও সর্বাঙ্গীন মঙ্গল কামনা করি।'},
+ {id:'bn-past',lang:'bn',name:'বাংলা: সাবেক ছাত্র',title:'প্রত্যয়নপত্র',sign:'প্রত্যয়নকারী',
+  body:'এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, {নাম}, জন্ম তারিখ: {জন্ম}, পিতাঃ {পিতা}, মাতা: {মাতা}, {গ্রামের-ঠিকানা}। {সে} {সাল} শিক্ষাবর্ষে {প্রতিষ্ঠান}-এ {ক্লাসে} অধ্যয়ন করেছে।\n\nআমরা {তার} উজ্জ্বল ভবিষ্যৎ ও সর্বাঙ্গীন মঙ্গল কামনা করি।'},
+ {id:'en-now',lang:'en',name:'English: Current student',title:'To Whom It May Concern',sign:'The certifier',
+  body:'This is to certify that {name}, Father: {father}, Mother: {mother}, as per our madrasa record {his} date of birth is {dob}. Address: {address}.\n\n{He} is a student of this madrasa and at present {he} is reading in class {class} in the academic year {year}.\n\n{He} bears a good moral character.\n\n*I wish {him} all success and well-being.'},
+ {id:'en-past',lang:'en',name:'English: Former student',title:'To Whom It May Concern',sign:'The certifier',
+  body:'This is to certify that {name}, Father: {father}, Mother: {mother}, as per our madrasa record {his} date of birth is {dob}. Address: {address}.\n\n{He} was a student of this madrasa and studied in class {class} in the academic year {year}.\n\n{He} bears a good moral character.\n\n*I wish {him} all success and well-being.'}
+];
+const copy=x=>JSON.parse(JSON.stringify(x));
+let formats=load('prottoyon-formats')||copy(BASE);
+let letters=load('prottoyon-letters')||[];
+let manual=null,openId=null,editing=null,shownLang;
+// wording, class and year of an opened letter that are no longer in the lists
+let kept={};
 {const s=load('prottoyon-inst');if(s)for(const l of['bn','en'])Object.assign(data[l],s[l])}
 let classes=load('prottoyon-classes')||[{bn:'ফযীলত',en:'Fazilat'},{bn:'তাকমীল (দাওরায়ে হাদীস)',en:'Takmil (Dawra-E-Hadith)'}];
 let years=load('prottoyon-years')||[{h:'1445-46',a:'2024-25'}];
@@ -141,15 +195,26 @@ function saveInst(){
  for(const l of['bn','en'])for(const[k]of INST)if(k!=='date'&&k!=='memo'&&data[l][k]!=null)out[l][k]=data[l][k];
  store('prottoyon-inst',out);
 }
+const classText=c=>[c.bn,c.en].filter(Boolean).join(' / ');
+const yearText=y=>[y.h&&y.h+' হি.',y.a&&y.a+' ঈ.'].filter(Boolean).join(' / ');
+const picked=(id,list)=>$(id).value==='saved'?kept[id]:list[$(id).value];
 function fillLists(){
- for(const[id,list,text,none]of[
-  ['selclass',classes,c=>[c.bn,c.en].filter(Boolean).join(' / '),'ক্লাস বাছুন'],
-  ['selyear',years,y=>[y.h&&y.h+' হি.',y.a&&y.a+' ঈ.'].filter(Boolean).join(' / '),'সাল বাছুন']]){
+ for(const[id,list,text,none]of[['selclass',classes,classText,'ক্লাস বাছুন'],['selyear',years,yearText,'সাল বাছুন']]){
   const keep=$(id).value;$(id).textContent='';$(id).add(new Option(none,''));
   list.forEach((x,i)=>$(id).add(new Option(text(x),i)));
-  if(keep!==''&&+keep<list.length)$(id).value=keep;
+  if(kept[id])$(id).add(new Option(text(kept[id])+' (সেভ করা)','saved'));
+  if([...$(id).options].some(o=>o.value===keep))$(id).value=keep;
  }
 }
+function fillFormats(want){
+ const sel=$('selformat'),keep=want||sel.value;sel.textContent='';
+ for(const f of formats.filter(f=>f.lang===lang()))sel.add(new Option(f.name,f.id));
+ if(kept.format&&kept.format.lang===lang())sel.add(new Option(kept.format.name+' (সেভ করা)','saved'));
+ if([...sel.options].some(o=>o.value===keep))sel.value=keep;
+ shownLang=lang();
+ $('fedit').disabled=!sel.value;$('fdel').disabled=!sel.value||sel.value==='saved';
+}
+const format=()=>$('selformat').value==='saved'?kept.format:formats.find(f=>f.id===$('selformat').value);
 function buildForm(){
  const l=lang();
  for(const[box,list]of[['person',PERSON],['inst',INST]]){
@@ -175,56 +240,91 @@ function enDate(s){
  const d=+m[1],suf=d%10===1&&d!==11?'st':d%10===2&&d!==12?'nd':d%10===3&&d!==13?'rd':'th';
  return[String(d),el('span','sup',suf),' of '+MONTHS[m[2]-1]+' '+m[3]];
 }
-function paragraphs(l,v,past,f){
- const g=k=>(v[k]||'').trim().replace(/[\s.।,]+$/,''),dots='....................',need=k=>g(k)||dots;
- const c=classes[$('selclass').value]||{},y=years[$('selyear').value]||{};
+const TOKENS={
+ bn:['নাম','পিতা','মাতা','জন্ম','গ্রামের-ঠিকানা','গ্রাম','ডাকঘর','থানা','জেলা','ক্লাসে','ক্লাস','সাল','প্রতিষ্ঠান','সে','তার'],
+ en:['name','father','mother','dob','address','class','year','He','he','his','him']
+};
+const DOTS='....................';
+// what each {placeholder} turns into
+function values(l){
+ const v=data[l],f=$('gender').value==='f';
+ const g=k=>(v[k]||'').trim().replace(/[\s.।,]+$/,''),need=k=>g(k)||DOTS;
+ const c=picked('selclass',classes)||{},y=picked('selyear',years)||{};
+ let map;
  if(l==='bn'){
-  const parts=[need('name')];
-  if(g('dob'))parts.push('জন্ম তারিখ: '+g('dob')+(/ঈ/.test(g('dob'))?'':' ঈসাব্দ'));
-  parts.push('পিতাঃ '+need('father'),'মাতা: '+need('mother'));
-  for(const[k,w]of[['village','গ্রাম: '],['post','পো: '],['upazila','থানা: '],['district','জেলা: ']])if(g(k))parts.push(w+g(k));
-  const yr=[y.h&&y.h+' হিজরি',y.a&&y.a+' ঈসাব্দ'].filter(Boolean).join(' / ')||dots;
-  const cls=(c.bn||dots).trim(),inCls=/(জামাত|জামাআত|শ্রেণি|শ্রেণী|বিভাগ)$/.test(cls)?cls+'ে':cls+' জামাতে';
-  const place=[g('iname'),g('iaddr')].filter(Boolean).join(', ')||dots;
-  return[
-   ['এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, '+parts.join(', ')+'। সে '+(past?'':'বর্তমানে ')+yr+' শিক্ষাবর্ষে '+place+'-এ '+inCls.replace(/(ণি|ণী)ে$/,'$1তে')+(past?' অধ্যয়ন করেছে।':' অধ্যয়নরত আছে।')],
-   ['আমরা তার উজ্জ্বল ভবিষ্যৎ ও সর্বাঙ্গীন মঙ্গল কামনা করি।','wish']];
+  const cls=(c.bn||DOTS).trim();
+  const inCls=/(জামাত|জামাআত|শ্রেণি|শ্রেণী|বিভাগ)$/.test(cls)?(cls+'ে').replace(/(ণি|ণী)ে$/,'$1তে'):cls+' জামাতে';
+  const village=[['village','গ্রাম: '],['post','পো: '],['upazila','থানা: '],['district','জেলা: ']].filter(([k])=>g(k)).map(([k,w])=>w+g(k)).join(', ');
+  map={'নাম':need('name'),'পিতা':need('father'),'মাতা':need('mother'),
+   'জন্ম':g('dob')?g('dob')+(/ঈ/.test(g('dob'))?'':' ঈসাব্দ'):DOTS,
+   'গ্রামের-ঠিকানা':village||'ঠিকানা: '+DOTS,'গ্রাম':need('village'),'ডাকঘর':need('post'),'থানা':need('upazila'),'জেলা':need('district'),
+   'ক্লাসে':inCls,'ক্লাস':cls,
+   'সাল':[y.h&&y.h+' হিজরি',y.a&&y.a+' ঈসাব্দ'].filter(Boolean).join(' / ')||DOTS,
+   'প্রতিষ্ঠান':[g('iname'),g('iaddr')].filter(Boolean).join(', ')||DOTS,'সে':'সে','তার':'তার'};
+ }else{
+  const up=k=>g(k)?g(k).toUpperCase():DOTS;
+  map={name:up('name'),father:up('father'),mother:up('mother'),dob:g('dob')?enDate(g('dob')):DOTS,
+   address:g('address')||['village','post','upazila','district'].map(g).filter(Boolean).join(', ')||DOTS,
+   class:c.en||DOTS,year:[y.h&&enDigits(y.h)+' Hijri',y.a&&enDigits(y.a)+' AD'].filter(Boolean).join(' / ')||DOTS,
+   He:f?'She':'He',he:f?'she':'he',his:f?'her':'his',him:f?'her':'him'};
  }
- const He=f?'She':'He',his=f?'her':'his',him=f?'her':'him';
- const up=k=>g(k)?g(k).toUpperCase():dots;
- const address=g('address')||['village','post','upazila','district'].map(g).filter(Boolean).join(', ')||dots;
- const yr=[y.h&&enDigits(y.h)+' Hijri',y.a&&enDigits(y.a)+' AD'].filter(Boolean).join(' / ')||dots;
- const cls=c.en||dots;
- return[
-  ['This is to certify that '+up('name')+', Father: '+up('father')+', Mother: '+up('mother')+', as per our madrasa record '+his+' date of birth is ',...(g('dob')?enDate(g('dob')):[dots]),'. Address: '+address+'.'],
-  [past?He+' was a student of this madrasa and studied in class '+cls+' in the academic year '+yr+'.'
-       :He+' is a student of this madrasa and at present '+He.toLowerCase()+' is reading in class '+cls+' in the academic year '+yr+'.'],
-  [He+' bears a good moral character.'],
-  ['I wish '+him+' all success and well-being.','wish']];
+ return Object.fromEntries(Object.entries(map).map(([k,x])=>[N(k),x]));
+}
+function fillText(node,text,map){
+ for(const part of N(text).split(/(\{[^{}]*\})/)){
+  const key=part.slice(1,-1);
+  const x=/^\{.*\}$/.test(part)&&Object.prototype.hasOwnProperty.call(map,key)?map[key]:part;
+  if(Array.isArray(x))node.append(...x.map(n=>typeof n==='string'?n:n.cloneNode(true)));else node.append(x);
+ }
+}
+function draft(){
+ // the editor previews unsaved wording
+ return editing?{...editing,title:$('ftitle').value,body:$('fbody').value,sign:$('fsign').value}:format();
+}
+// only plain text blocks may come back from saved or hand-edited letters
+function safe(html){
+ const out=document.createElement('div');
+ const walk=(from,to)=>{for(const n of from.childNodes){
+  if(n.nodeType===3){to.append(n.textContent);continue}
+  if(n.nodeType!==1||/^(SCRIPT|STYLE)$/.test(n.tagName))continue;
+  if(/^(DIV|P|SPAN|BR|B|I|U|STRONG|EM)$/.test(n.tagName)){
+   const e=document.createElement(n.tagName),c=n.getAttribute('class');if(c)e.className=c;to.append(e);walk(n,e);
+  }else walk(n,to);
+ }};
+ walk(new DOMParser().parseFromString(html,'text/html').body,out);
+ return[...out.childNodes];
 }
 function render(){
- const l=lang(),v=data[l],bn=l==='bn',F=$('frame');F.textContent='';F.lang=l;
+ const l=lang(),v=data[l],bn=l==='bn',F=$('frame');F.lang=l;
  F.style.paddingTop=Math.min(120,Math.max(10,+$('top').value||50))+'mm';
- if(v.memo||v.date){
-  const meta=el('div','meta');
-  meta.append(el('span','',v.memo?(bn?'স্মারক নং: ':'Ref. No: ')+v.memo:''),el('span','',v.date?(bn?'তারিখ: ':'Date: ')+v.date:''));
-  F.append(meta);
+ $('manualnote').hidden=manual===null;
+ $('saveover').hidden=!openId;
+ const warn=[],fm=draft();
+ if(manual===null){
+  F.textContent='';
+  if(v.memo||v.date){
+   const meta=el('div','meta');
+   meta.append(el('span','',v.memo?(bn?'স্মারক নং: ':'Ref. No: ')+v.memo:''),el('span','',v.date?(bn?'তারিখ: ':'Date: ')+v.date:''));
+   F.append(meta);
+  }
+  if(fm){
+   const map=values(l);
+   F.append(el('div','title',fm.title));
+   for(let text of fm.body.split(/\n\s*\n/)){
+    text=text.trim();if(!text)continue;
+    const p=el('p',text.startsWith('*')?'wish':'');fillText(p,text.replace(/^\*\s*/,''),map);F.append(p);
+   }
+   F.append(el('div','sign',v.signtitle||fm.sign));
+   if(!bn){
+    const used=['name','father','mother','dob','address','village','post','upazila','district'];
+    if(used.some(k=>/[\u0980-\u09FF]/.test(v[k]||'')))warn.push('ইংরেজি পত্রে কিছু বাংলা লেখা আছে। ঘরগুলো ইংরেজিতে লিখুন।');
+   }
+   const c=picked('selclass',classes);
+   if(/\{(ক্লাস|ক্লাসে|class)\}/.test(N(fm.body))&&(!c||!c[l]))warn.push(bn?'বাংলা ক্লাসের নাম বাছুন বা যোগ করুন।':'ইংরেজি ক্লাসের নাম বাছুন বা যোগ করুন।');
+   if(/\{(সাল|year)\}/.test(N(fm.body))&&!picked('selyear',years))warn.push('শিক্ষাবর্ষ বাছুন।');
+  }else warn.push('এই ভাষায় কোনো ফরমেট নেই। নতুন ফরমেট বানান বা মূল ফরমেট ফিরিয়ে আনুন।');
  }
- F.append(el('div','title',bn?'প্রত্যয়নপত্র':'To Whom It May Concern'));
- for(const[first,...rest]of paragraphs(l,v,$('status2').value==='past',$('gender').value==='f')){
-  const cls=rest[rest.length-1]==='wish'?rest.pop():'';
-  const p=el('p',cls);p.append(first,...rest);F.append(p);
- }
- F.append(el('div','sign',v.signtitle||(bn?'প্রত্যয়নকারী':'The certifier')));
- const warn=[];
- if(!bn){
-  const used=['name','father','mother','dob','address','village','post','upazila','district'];
-  if(used.some(k=>/[\u0980-\u09FF]/.test(v[k]||'')))warn.push('ইংরেজি পত্রে কিছু বাংলা লেখা আছে। ঘরগুলো ইংরেজিতে লিখুন।');
- }
- const c=classes[$('selclass').value];
- if(!c||!c[l])warn.push(bn?'বাংলা ক্লাসের নাম বাছুন বা যোগ করুন।':'ইংরেজি ক্লাসের নাম বাছুন বা যোগ করুন।');
- if(!years[$('selyear').value])warn.push('শিক্ষাবর্ষ বাছুন।');
- if(F.scrollHeight>F.clientHeight+2)warn.push('লেখা এক পাতার চেয়ে বড় হয়ে গেছে। উপরের ফাঁকা বা তথ্য কমান।');
+ if(F.scrollHeight>F.clientHeight+2)warn.push('লেখা এক পাতার চেয়ে বড় হয়ে গেছে। লেখা বা উপরের ফাঁকা কমান।');
  $('warn').textContent=warn.join(' ');
  fit();
 }
@@ -262,13 +362,57 @@ function extract(text){
  }
  return found;
 }
+// ---------- ID cards: labels often have no colon, or sit on their own line ----------
+const MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+const WORDDATE=/(?<!\d)(\d{1,2})[\s.,-]*(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[\s.,-]*((?:19|20)\d{2})(?!\d)/i;
+const numDate=s=>{const m=s.match(WORDDATE);return m?m[1].padStart(2,'0')+'-'+String(MON.indexOf(m[2].toLowerCase())+1).padStart(2,'0')+'-'+m[3]:null};
+const CARD=new RegExp(N('National\\s*[I1l]D|NID\\s*No|জাতীয়\\s*পরিচয়'),'i');
+const HEADING=new RegExp(N('সরকার|বাংলাদেশ|জাতীয়|পরিচয়|প্রজাতন্ত্রী|:'));
+const isCard=t=>CARD.test(N(t));
+const bnCount=s=>(s.match(/[ঀ-৿]/g)||[]).length;
+const bnValue=s=>s.replace(/^[^ঀ-৿]+|[^ঀ-৿)]+$/g,'');
+const capsName=s=>{
+ if(/GOVERNMENT|REPUBLIC|BANGLADESH|NATIONAL|CARD|BIRTH/i.test(s))return'';
+ const runs=s.match(/[A-Z][A-Z.]*(?: +[A-Z][A-Z.]*)*/g)||[];
+ return runs.filter(r=>r.replace(/[^A-Z]/g,'').length>=6).sort((a,b)=>b.length-a.length)[0]||'';
+};
+function find(text){
+ const found=extract(text),lines=N(text).split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ // the label is alone on its line and the value is below it
+ const ALONE=[['bn','name','নাম'],['bn','father','পিতা'],['bn','mother','মাতা'],['en','name','Name']];
+ lines.forEach((line,i)=>{
+  const bare=line.replace(/[\s:ঃ.।|_-]+$/,'');
+  for(const[l,k,label]of ALONE){
+   if(found[l+'.'+k]||bare.toLowerCase()!==N(label).toLowerCase())continue;
+   for(const next of lines.slice(i+1,i+(l==='en'?6:2))){
+    const v=l==='en'?capsName(next):bnCount(next)>=5?bnValue(next):'';
+    if(v){found[l+'.'+k]=v;break}
+   }
+  }
+ });
+ const all=lines.join('\n');
+ const born=all.match(/(?:Date\s*of\s*Birth|জন্ম\s*তারিখ)[^\d\n]{0,6}([^\n]+)/i);
+ let date=born&&numDate(born[1]);
+ for(const l of['bn','en']){const v=found[l+'.dob'];if(v&&numDate(v))date=date||numDate(v)}
+ if(!date&&isCard(text))date=numDate(all);
+ if(date)found['bn.dob']=found['en.dob']=date;
+ if(isCard(text)){
+  if(!found['en.name']){const v=lines.map(capsName).find(Boolean);if(v)found['en.name']=v}
+  // Bangla labels unreadable: a card lists name, father, mother in this order
+  const bn=lines.filter(x=>bnCount(x)>=6&&!HEADING.test(x)&&bnCount(x)>x.length/2).map(bnValue);
+  if(!found['bn.name']&&!found['bn.father']&&!found['bn.mother']&&bn.length===3)[found['bn.name'],found['bn.father'],found['bn.mother']]=bn;
+ }
+ return found;
+}
 function apply(text){
- const found=extract(text),keys=new Set();
+ if(!fresh())return;
+ const found=find(text),keys=new Set();
  // a new document means a new person: drop the old person's details
  for(const l of['bn','en'])for(const[k]of PERSON)delete data[l][k];
  for(const key in found){const[l,k]=key.split('.');if(k==='_')continue;data[l][k]=found[key];keys.add(k)}
  const count=l=>Object.keys(found).filter(k=>k.startsWith(l)&&!k.endsWith('._')).length;
  if(count('en')>count('bn'))$('lang').value='en';else if(count('bn')>count('en'))$('lang').value='bn';
+ if(lang()!==shownLang){closeEditor();fillFormats(shownLang&&$('selformat').value.endsWith('-past')?lang()+'-past':undefined)}
  buildForm();render();
  $('status').textContent=keys.size?keys.size+'টি তথ্য পাওয়া গেছে। মূল কাগজের সাথে মিলিয়ে দেখুন।':'কোনো তথ্য আলাদা করা যায়নি। "পড়া লেখা" দেখে ঘরগুলো পূরণ করুন (লেখার ধরন: "নাম: ...")।';
  if(!keys.size)$('rawbox').open=true;
@@ -281,17 +425,57 @@ function toCanvas(img){
  const c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);
  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);return c;
 }
+// even out the card's coloured background so only the lettering stays dark
+function flatten(src){
+ const w=src.width,h=src.height,c=document.createElement('canvas');c.width=w;c.height=h;
+ const x=c.getContext('2d');x.drawImage(src,0,0);
+ const img=x.getImageData(0,0,w,h),d=img.data,g=new Uint8Array(w*h),sum=new Float64Array((w+1)*(h+1));
+ for(let j=0;j<h;j++){let row=0;for(let i=0;i<w;i++){
+  const p=j*w+i;g[p]=.299*d[4*p]+.587*d[4*p+1]+.114*d[4*p+2];row+=g[p];
+  sum[(j+1)*(w+1)+i+1]=sum[j*(w+1)+i+1]+row;
+ }}
+ const r=Math.max(10,Math.round(w/72));
+ for(let j=0;j<h;j++){const y0=Math.max(0,j-r),y1=Math.min(h,j+r+1);for(let i=0;i<w;i++){
+  const x0=Math.max(0,i-r),x1=Math.min(w,i+r+1),p=j*w+i;
+  const mean=(sum[y1*(w+1)+x1]-sum[y0*(w+1)+x1]-sum[y1*(w+1)+x0]+sum[y0*(w+1)+x0])/((x1-x0)*(y1-y0));
+  d[4*p]=d[4*p+1]=d[4*p+2]=Math.min(255,g[p]/Math.max(mean,1)*235);d[4*p+3]=255;
+ }}
+ x.putImageData(img,0,0);return c;
+}
+function complete(text){
+ const f=find(text),has=k=>f['bn.'+k]||f['en.'+k];
+ return['name','father','mother','dob'].every(has)&&(!isCard(text)||(f['bn.name']&&f['en.name']));
+}
 async function ocr(canvases){
  if(!window.Tesseract)throw new Error('OCR লোড হয়নি। ইন্টারনেট সংযোগ দেখে পেজটি আবার খুলুন।');
- let page=0;
- const worker=await Tesseract.createWorker(['ben','eng'],1,{logger:m=>{
-  if(m.status==='recognizing text'){$('prog').value=(page+m.progress)/canvases.length;$('status').textContent='লেখা পড়া হচ্ছে…'}
+ let step='';
+ const logger=m=>{
+  if(m.status==='recognizing text'){$('prog').value=m.progress;$('status').textContent=step+'লেখা পড়া হচ্ছে…'}
   else $('status').textContent='OCR প্রস্তুত হচ্ছে (প্রথমবার একটু সময় লাগে)…';
- }});
- let out='';
- try{for(;page<canvases.length;page++)out+=(await worker.recognize(canvases[page])).data.text+'\n'}
- finally{await worker.terminate()}
- return out;
+ };
+ const read=async(worker,canvas,mode)=>{
+  await worker.setParameters({tessedit_pageseg_mode:mode});
+  return(await worker.recognize(canvas)).data.text+'\n';
+ };
+ const worker=await Tesseract.createWorker(['ben','eng'],1,{logger}),pages=[];
+ try{
+  for(let n=0;n<canvases.length;n++){
+   const clean=flatten(canvases[n]);let text='';
+   // try other ways of reading only while something is still missing
+   const tries=[[clean,'3'],[clean,'4'],[canvases[n],'3'],[clean,'11']];
+   for(let t=0;t<tries.length&&!(t&&complete(text));t++){
+    step='পাতা '+(n+1)+', ধাপ '+(t+1)+': ';text+=await read(worker,...tries[t]);
+   }
+   pages.push({clean,text});
+  }
+ }finally{await worker.terminate()}
+ // English on ID cards reads better with the English model alone
+ if(pages.some(p=>isCard(p.text))){
+  const eng=await Tesseract.createWorker('eng',1,{logger});
+  try{for(const p of pages)if(isCard(p.text)){step='ইংরেজি অংশ: ';p.text=await read(eng,p.clean,'11')+p.text}}
+  finally{await eng.terminate()}
+ }
+ return pages.map(p=>p.text).join('\n');
 }
 async function readPdf(file){
  if(!window.pdfjsLib)throw new Error('PDF পড়ার অংশ লোড হয়নি। ইন্টারনেট সংযোগ দেখুন।');
@@ -336,27 +520,180 @@ d.ondragover=e=>{e.preventDefault();d.classList.add('over')};
 d.ondragleave=()=>d.classList.remove('over');
 d.ondrop=e=>{e.preventDefault();d.classList.remove('over');handle(e.dataTransfer.files[0])};
 $('parse').onclick=()=>apply($('raw').value);
-$('lang').onchange=()=>{buildForm();render()};
-$('gender').onchange=$('status2').onchange=$('selclass').onchange=$('selyear').onchange=render;
+const say=t=>{$('msg').textContent=t};
+const keepOrFail=ok=>say(ok?'সংরক্ষণ হয়েছে।':'সংরক্ষণ করা যায়নি। ব্রাউজারে জায়গা বা অনুমতি নেই।');
+function setDirect(on){
+ $('frame').contentEditable=on;$('direct').setAttribute('aria-pressed',on);
+ $('direct').textContent=on?'লেখা শেষ':'পত্রে সরাসরি লিখুন';
+}
+function dropManual(ask){
+ if(manual!==null&&ask&&!confirm('পত্রে হাতে করা পরিবর্তন বাদ যাবে। এগোবেন?'))return false;
+ manual=null;setDirect(false);return true;
+}
+// leave the opened letter behind, so a new person cannot overwrite it
+function fresh(){
+ if(!dropManual(true))return false;
+ if(openId){
+  openId=null;kept={};
+  const s=load('prottoyon-inst');if(s)for(const l of['bn','en'])Object.assign(data[l],s[l]);
+  for(const l of['bn','en']){delete data[l].memo;delete data[l].date}
+  fillLists();fillFormats();
+ }
+ return true;
+}
+$('direct').onclick=()=>{
+ if(editing)return say('আগে ফরমেট সংরক্ষণ বা বাতিল করুন।');
+ const on=$('frame').contentEditable!=='true';setDirect(on);if(on)$('frame').focus();
+};
+$('frame').oninput=()=>{manual=$('frame').innerHTML;render()};
+// pasted text comes in without outside styling
+$('frame').onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))};
+$('frame').ondrop=e=>e.preventDefault();
+$('undo').onclick=()=>{if(dropManual(true))render()};
+
+$('lang').onchange=()=>{
+ if(!dropManual(true)){$('lang').value=shownLang;return}
+ closeEditor();fillFormats(formats.find(f=>f.lang===lang()&&f.id.endsWith($('selformat').value.slice(2)))?.id);buildForm();render();
+};
+let shownFormat;
+$('selformat').onfocus=()=>shownFormat=$('selformat').value;
+$('selformat').onchange=()=>{
+ if(!dropManual(true)){$('selformat').value=shownFormat;return}
+ shownFormat=$('selformat').value;closeEditor();render();
+};
+$('gender').onchange=$('selclass').onchange=$('selyear').onchange=render;
 {const t=load('prottoyon-top');if(t)$('top').value=t}
 $('top').oninput=()=>{store('prottoyon-top',$('top').value);render()};
-function addItem(sel,key,list,item){
- if(!Object.values(item).some(Boolean))return;
- list.push(item);store(key,list);fillLists();$(sel).value=list.length-1;render();
+
+// ----- class and year lists -----
+const redraws=[],redrawLists=()=>redraws.forEach(f=>f());
+function manage(o){
+ let at=null;
+ const inputs=o.fields.map(([id])=>$(id));
+ const reset=()=>{at=null;inputs.forEach(i=>i.value='');$(o.add).textContent='যোগ করুন';$(o.cancel).hidden=true};
+ const draw=()=>{
+  fillLists();const ul=$(o.ul);ul.textContent='';
+  o.list.forEach((item,i)=>{
+   const li=el('li'),edit=el('button','alt small','এডিট'),del=el('button','alt small','ডিলিট');edit.type=del.type='button';
+   edit.onclick=()=>{at=i;o.fields.forEach(([id,k])=>$(id).value=item[k]||'');$(o.add).textContent='আপডেট করুন';$(o.cancel).hidden=false;inputs[0].focus()};
+   del.onclick=()=>{
+    if(!confirm('"'+o.text(item)+'" মুছবেন?'))return;
+    const sel=$(o.sel),was=sel.value;o.list.splice(i,1);keepOrFail(store(o.key,o.list));reset();sel.value='';draw();
+    if(was!==''&&+was!==i)sel.value=+was>i?was-1:was;
+    render();
+   };
+   li.append(el('span','',o.text(item)),edit,del);ul.append(li);
+  });
+ };
+ $(o.add).onclick=()=>{
+  const item=Object.fromEntries(o.fields.map(([id,k])=>[k,$(id).value.trim()]));
+  if(!Object.values(item).some(Boolean))return say('আগে ঘরে লিখুন।');
+  const i=at===null?o.list.push(item)-1:(o.list[at]=item,at),adding=at===null;
+  keepOrFail(store(o.key,o.list));reset();draw();if(adding)$(o.sel).value=i;render();
+ };
+ $(o.cancel).onclick=reset;
+ redraws.push(()=>{const keep=$(o.sel).value;reset();draw();$(o.sel).value=keep});
+ draw();
 }
-$('addclass').onclick=()=>{addItem('selclass','prottoyon-classes',classes,{bn:$('cbn').value.trim(),en:$('cen').value.trim()});$('cbn').value=$('cen').value=''};
-$('addyear').onclick=()=>{addItem('selyear','prottoyon-years',years,{h:$('yh').value.trim(),a:$('ya').value.trim()});$('yh').value=$('ya').value=''};
-function delItem(sel,key,list){
- const i=$(sel).value;
- if(i===''||!confirm('"'+$(sel).selectedOptions[0].text+'" মুছবেন?'))return;
- list.splice(+i,1);store(key,list);$(sel).value='';fillLists();render();
+manage({list:classes,key:'prottoyon-classes',sel:'selclass',ul:'classlist',add:'addclass',cancel:'cancelclass',fields:[['cbn','bn'],['cen','en']],text:classText});
+manage({list:years,key:'prottoyon-years',sel:'selyear',ul:'yearlist',add:'addyear',cancel:'cancelyear',fields:[['yh','h'],['ya','a']],text:yearText});
+
+// ----- letter wording -----
+function openEditor(f){
+ if(!dropManual(true))return;
+ editing=f;$('feditor').hidden=false;
+ $('fname').value=f.name;$('ftitle').value=f.title;$('fbody').value=f.body;$('fsign').value=f.sign;
+ $('chips').textContent='';
+ for(const t of TOKENS[f.lang]){
+  const b=el('button','alt small','{'+t+'}');b.type='button';
+  b.onclick=()=>{const a=$('fbody');a.setRangeText('{'+t+'}',a.selectionStart,a.selectionEnd,'end');a.focus();render()};
+  $('chips').append(b);
+ }
+ render();
 }
-$('delclass').onclick=()=>delItem('selclass','prottoyon-classes',classes);
-$('delyear').onclick=()=>delItem('selyear','prottoyon-years',years);
+function closeEditor(){editing=null;$('feditor').hidden=true}
+$('ftitle').oninput=$('fbody').oninput=$('fsign').oninput=render;
+$('fedit').onclick=()=>{const f=format();if(f)openEditor(f)};
+$('fnew').onclick=()=>{
+ const base=format()||BASE.find(f=>f.lang===lang());
+ openEditor({...base,id:'f'+Date.now(),lang:lang(),name:'নতুন ফরমেট'});$('fname').select();
+};
+$('fsave').onclick=()=>{
+ const f={...draft(),name:$('fname').value.trim()||'নামহীন ফরমেট'};
+ if(!formats.some(x=>x.id===f.id)&&kept.format&&f.id===kept.format.id){f.id='f'+Date.now();delete kept.format}
+ const i=formats.findIndex(x=>x.id===f.id);
+ if(i<0)formats.push(f);else formats[i]=f;
+ keepOrFail(store('prottoyon-formats',formats));closeEditor();fillFormats(f.id);render();
+};
+$('fcancel').onclick=()=>{closeEditor();render()};
+$('fdel').onclick=()=>{
+ const f=format();if(!f||!confirm('"'+f.name+'" ফরমেটটি মুছবেন?')||!dropManual(true))return;
+ formats=formats.filter(x=>x.id!==f.id);keepOrFail(store('prottoyon-formats',formats));closeEditor();fillFormats();render();
+};
+$('freset').onclick=()=>{
+ if(!confirm('চারটি মূল ফরমেট আগের লেখায় ফিরে যাবে। আপনার বানানো নতুন ফরমেট থাকবে। এগোবেন?')||!dropManual(true))return;
+ formats=[...copy(BASE),...formats.filter(f=>!BASE.some(b=>b.id===f.id))];
+ keepOrFail(store('prottoyon-formats',formats));closeEditor();fillFormats();render();
+};
+
+// ----- saved letters -----
+function snapshot(id){
+ const v=data[lang()];
+ return{id,name:(v.name||'নামহীন')+(lang()==='bn'?' (বাংলা)':' (English)'),saved:new Date().toLocaleDateString('en-GB'),
+  lang:lang(),gender:$('gender').value,top:$('top').value,data:copy(data),format:copy(format()||null),
+  cls:copy(picked('selclass',classes)||null),year:copy(picked('selyear',years)||null),manual};
+}
+function saveLetter(over){
+ if(editing)return say('আগে ফরমেট সংরক্ষণ বা বাতিল করুন।');
+ const rec=snapshot(over?openId:'p'+Date.now()),i=letters.findIndex(x=>x.id===rec.id);
+ const next=letters.slice();if(i<0)next.unshift(rec);else next[i]=rec;
+ const ok=store('prottoyon-letters',next);keepOrFail(ok);
+ if(ok){letters=next;openId=rec.id;drawLetters();render()}
+}
+const same=(a,b)=>!!a&&!!b&&['title','body','sign'].every(k=>a[k]===b[k]);
+function openLetter(r){
+ if(!dropManual(true))return;
+ closeEditor();kept={};data=copy(r.data);$('lang').value=r.lang;$('gender').value=r.gender;$('top').value=r.top;
+ const choice={};
+ for(const[id,item,list]of[['selclass',r.cls,classes],['selyear',r.year,years]]){
+  const i=item?list.findIndex(x=>JSON.stringify(x)===JSON.stringify(item)):-1;
+  if(item&&i<0)kept[id]=item;
+  choice[id]=!item?'':i<0?'saved':String(i);
+ }
+ const f=formats.find(x=>x.lang===r.lang&&same(x,r.format));
+ if(!f&&r.format)kept.format=r.format;
+ openId=r.id;redrawLists();fillLists();
+ for(const id in choice)$(id).value=choice[id];
+ fillFormats(f?f.id:'saved');manual=r.manual;
+ if(manual!==null)$('frame').replaceChildren(...safe(manual));
+ buildForm();render();say('"'+r.name+'" খোলা হয়েছে।');
+}
+function drawLetters(){
+ const ul=$('saved'),q=N($('search').value.trim().toLowerCase());ul.textContent='';
+ const list=letters.filter(r=>N(JSON.stringify([r.name,r.data.bn.name,r.data.en.name]).toLowerCase()).includes(q));
+ for(const r of list){
+  const li=el('li'),open=el('button','alt small','খুলুন / এডিট'),del=el('button','alt small','ডিলিট');open.type=del.type='button';
+  open.onclick=()=>openLetter(r);
+  del.onclick=()=>{
+   if(!confirm('"'+r.name+'" পত্রটি মুছবেন?'))return;
+   letters=letters.filter(x=>x.id!==r.id);keepOrFail(store('prottoyon-letters',letters));
+   if(openId===r.id)openId=null;drawLetters();render();
+  };
+  li.append(el('span','',r.name+' · '+r.saved),open,del);ul.append(li);
+ }
+ if(!list.length)ul.append(el('li','',q?'কিছু পাওয়া যায়নি।':'এখনো কোনো পত্র সেভ করা হয়নি।'));
+}
+$('search').oninput=drawLetters;
+$('savenew').onclick=()=>saveLetter(false);
+$('saveover').onclick=()=>saveLetter(true);
 $('print').onclick=()=>window.print();
-$('clear').onclick=()=>{for(const l of['bn','en']){for(const[k]of PERSON)delete data[l][k];delete data[l].memo;delete data[l].date}$('raw').value='';$('thumb').hidden=true;buildForm();render()};
+$('clear').onclick=()=>{
+ if(!fresh())return;
+ for(const l of['bn','en']){for(const[k]of PERSON)delete data[l][k];delete data[l].memo;delete data[l].date}
+ $('raw').value='';$('thumb').hidden=true;buildForm();render();
+};
 addEventListener('resize',fit);
-fillLists();buildForm();render();
+fillFormats();drawLetters();buildForm();render();
 if(document.fonts)document.fonts.ready.then(render);
 </script>
 </body>
